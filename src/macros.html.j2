@@ -1,14 +1,35 @@
+{%- set blankNodes = [] -%}
+{#- A value usable as "@id": the value itself if it is an IRI, a bare UUID as urn:uuid, else the
+    fallback or a blank node of its own. RDF conversion drops nodes whose "@id" is plain text. -#}
+{%- macro nodeId(value, fallback="") -%}
+    {%- set text = value|string if value else "" -%}
+    {%- set parts = text.split(":", 1) -%}
+    {%- set unsafe = ["<", ">", '"', "{", "}", "|", "^", "`", "\\"]|select("in", text)|list -%}
+    {%- if parts|length == 2 and parts[0] and parts[1] and parts[0][0].isalpha()
+        and parts[0].replace("+", "").replace("-", "").replace(".", "").isalnum()
+        and text.split() == [text] and not unsafe -%}
+        {{- text -}}
+    {%- elif text|length == 36 and text.count("-") == 4 and not text.replace("-", "").lower().strip("0123456789abcdef") -%}
+        {{- "urn:uuid:" ~ text -}}
+    {%- elif fallback -%}
+        {{- fallback -}}
+    {%- else -%}
+        {%- do blankNodes.append(text) -%}
+        {{- "_:node" ~ blankNodes|length -}}
+    {%- endif -%}
+{%- endmacro -%}
+
 {% macro identifier(id) -%}
 {
     "@type": [
         "adms:Identifier",
         "ccmm:Identifier"
     ],
-    "@id": {{ id.iri| tojson }},
+    "@id": {{ nodeId(id.iri) | tojson }},
     "ccmm:Identifier.value": {{ id.value | tojson }},
     "ccmm:Identifier.inScheme": {
         "@type": "ccmm:IdentifierScheme",
-        "@id": {{ id.inScheme.iri | tojson }},
+        "@id": {{ nodeId(id.inScheme.iri) | tojson }},
         "ccmm:IdentifierScheme.label": {{ id.inScheme.label | tojson }}
     }
 }

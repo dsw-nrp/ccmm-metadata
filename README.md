@@ -30,6 +30,13 @@ We use AI tools to develop and test this document template.
 
 ## Changelog
 
+### 2.0.1
+
+*Released*: 2026-11-28
+
+* Fix empty or incomplete RDF documents when identifiers are not web addresses or other IRIs: such entries now have a UUID-based or blank node identifier, and the typed value stays as the identifier value
+* Leave out the access URL of a distribution when there is none
+
 ### 2.0.0
 
 *Released*: 2026-11-28

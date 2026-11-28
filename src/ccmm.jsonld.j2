@@ -26,7 +26,7 @@
     "@graph": [
         {%- for dataset in dmp.datasets %}
         {
-            "@id": {{ dataset.iri | tojson }},
+            "@id": {{ macros.nodeId(dataset.iri, "urn:uuid:" ~ mapping.datasetUuids[loop.index0]) | tojson }},
             "@type": [
                 "dcat:Dataset",
                 "ccmm:Dataset"
@@ -54,7 +54,7 @@
                             "datacite:DescriptionType",
                             "ccmm:DescriptionType"
                         ],
-                        "@id": {{ dataset.description.descriptionType.iri | tojson }},
+                        "@id": {{ macros.nodeId(dataset.description.descriptionType.iri) | tojson }},
                         "ccmm:DescriptionType.label": {{ dataset.description.descriptionType.label | tojson }}
                     }
                 {%- endif %}
@@ -77,7 +77,7 @@
                     "ccmm:LanguageSystem"
                 ],
                 {%- if dataset.language.iri %}
-                "@id": {{ dataset.language.iri | tojson }},
+                "@id": {{ macros.nodeId(dataset.language.iri) | tojson }},
                 {%- endif %}
                 "ccmm:LanguageSystem.label": {{ dataset.language.label | tojson }}
             }
@@ -90,7 +90,7 @@
                     "ccmm:ResourceType"
                 ],
                 {%- if dataset.resourceType.iri %}
-                "@id": {{ dataset.resourceType.iri | tojson }},
+                "@id": {{ macros.nodeId(dataset.resourceType.iri) | tojson }},
                 {%- endif %}
                 "ccmm:ResourceType.label": {{ dataset.resourceType.label | tojson }}
             }
@@ -105,7 +105,7 @@
                         "ccmm:Subject"
                     ],
                     {%- if subject.iri %}
-                    "@id": {{ subject.iri | tojson }},
+                    "@id": {{ macros.nodeId(subject.iri) | tojson }},
                     {%- endif %}
                     {%- if subject.classificationCode %}
                     "ccmm:Subject.classificationCode": {{ subject.classificationCode | tojson }},
@@ -113,7 +113,7 @@
                     {%- if subject.inScheme %}
                     "ccmm:Subject.inSubjectScheme": {
                         "@type": "ccmm:SubjectScheme",
-                        "@id": {{ subject.inScheme.iri | tojson }},
+                        "@id": {{ macros.nodeId(subject.inScheme.iri) | tojson }},
                         "ccmm:SubjectScheme.label": {{ subject.inScheme.label | tojson }}
                     },
                     {%- endif %}
@@ -135,7 +135,7 @@
                             "skos:Concept",
                             "ccmm:DateType"
                         ],
-                        "@id": {{ timeReference.dateType.iri | tojson }},
+                        "@id": {{ macros.nodeId(timeReference.dateType.iri) | tojson }},
                         "ccmm:DateType.label": {{ timeReference.dateType.label | tojson }}
                     }
                     {%- endif %}
@@ -186,21 +186,24 @@
             "ccmm:Dataset.hasDistribution": [
                 {%- for distribution in dataset.distributions %}
                 {
-                    "@id": {{ distribution.iri | tojson }},
+                    "@id": {{ macros.nodeId(distribution.iri) | tojson }},
                     "@type": [
                         "dcat:Distribution",
                         "ccmm:Distribution",
                         "ccmm:Distribution-DownloadableFile"
 
                     ],
-                    "ccmm:Distribution.title": {{ distribution.title | tojson }},
+                    "ccmm:Distribution.title": {{ distribution.title | tojson }}
+                    {%- if distribution.accessUrl -%}
+                    ,
                     "ccmm:Distribution-DownloadableFile.accessUrl": {
-                        "@id": {{ distribution.accessUrl | tojson }}
+                        "@id": {{ macros.nodeId(distribution.accessUrl) | tojson }}
                     }
+                    {%- endif -%}
                     {%- if distribution.downloadUrl -%}
                     ,
                     "ccmm:Distribution-DownloadableFile.downloadUrl": {
-                        "@id": {{ distribution.downloadUrl | tojson }}
+                        "@id": {{ macros.nodeId(distribution.downloadUrl) | tojson }}
                     }
                     {%- endif -%}
                     {%- if distribution.byteSize is defined -%}
@@ -217,7 +220,7 @@
                             "ccmm:Format.label": {{ distribution.format.label | tojson }}
                             {%- if distribution.format.iri -%}
                             ,
-                            "@id": {{ distribution.format.iri | tojson }}
+                            "@id": {{ macros.nodeId(distribution.format.iri) | tojson }}
                             {%- endif %}
                         }
                 }{{ "," if not loop.last }}
@@ -252,7 +255,7 @@
                             "ccmm:Agent.name": {{ organisation.name | tojson }}
                             {%- if organisation.iri -%}
                             ,
-                            "@id": {{ organisation.iri | tojson }}
+                            "@id": {{ macros.nodeId(organisation.iri) | tojson }}
                             {%- endif %}
                             {%- if organisation.funderId -%}
                             ,
@@ -290,7 +293,7 @@
                             "skos:Concept",
                             "ccmm:ResourceType"
                         ],
-                        "@id": {{ relatedResource.type.iri | tojson }},
+                        "@id": {{ macros.nodeId(relatedResource.type.iri) | tojson }},
                         "ccmm:Resource.label": {{ relatedResource.type.label | tojson }}
                     }
                 {%- endif -%}
@@ -301,7 +304,7 @@
                             "skos:Concept",
                             "ccmm:ResourceRelationType"
                         ],
-                        "@id": {{ relatedResource.relationType.iri | tojson }},
+                        "@id": {{ macros.nodeId(relatedResource.relationType.iri) | tojson }},
                         "ccmm:ResourceRelationType.label": {{ relatedResource.relationType.label | tojson }}
                     }
                 {%- endif %}
@@ -320,7 +323,7 @@
                 ,
                 "dcterms:license": {
                     {%- if dataset.termsOfUse.license.iri is defined %}
-                    "@id": {{ dataset.termsOfUse.license.iri | tojson }},
+                    "@id": {{ macros.nodeId(dataset.termsOfUse.license.iri) | tojson }},
                     {%- endif %}
                     {%- if dataset.termsOfUse.license.label %}
                     "ccmm:LicenseDocument.label": {{ dataset.termsOfUse.license.label | tojson }},
@@ -337,7 +340,7 @@
                     ]
                     {%- if dataset.termsOfUse.accessRights.iri is defined -%}
                     ,
-                    "@id": {{ dataset.termsOfUse.accessRights.iri | tojson }}
+                    "@id": {{ macros.nodeId(dataset.termsOfUse.accessRights.iri) | tojson }}
                     {%- endif -%}
                     {%- if dataset.termsOfUse.accessRights.label -%}
                     ,
@@ -364,7 +367,7 @@
                         "dcterms:Standard",
                         "ccmm:ApplicationProfile"
                     ],
-                    "@id": {{ metadata.conformsToStandard.iri | tojson }},
+                    "@id": {{ macros.nodeId(metadata.conformsToStandard.iri) | tojson }},
                     "ccmm:ApplicationProfile.label": {{ metadata.conformsToStandard.label | tojson }}
                 }
                 {%- if metadata.qualifiedRelations|length > 0 -%}
@@ -376,7 +379,7 @@
                         {%- if qualifiedRelation.role -%}
                         ,
                         "ccmm:ResourceToAgentRelationship.hadRole": {
-                            "@id": {{ qualifiedRelation.role.iri | tojson }},
+                            "@id": {{ macros.nodeId(qualifiedRelation.role.iri) | tojson }},
                             "ccmm:ResourceAgentRoleType.label": {{ qualifiedRelation.role.label | tojson }},
                             "@type": [
                                 "skos:Concept",
@@ -404,7 +407,7 @@
                             {%- endif -%}
                             {%- if contributor.identifier -%}
                             ,
-                            "@id": {{ contributor.identifier.iri | tojson }},
+                            "@id": {{ macros.nodeId(contributor.identifier.iri) | tojson }},
                             "ccmm:Agent.hasIdentifier": {{ macros.identifier(contributor.identifier)| indent(28) }}
                             {%- endif -%}
                             {%- if contributor.affiliation -%}
@@ -418,7 +421,7 @@
                                 "ccmm:Agent.name": {{ contributor.affiliation.name | tojson }}
                                 {%- if contributor.affiliation.identifier -%}
                                 ,
-                                "@id": {{ contributor.affiliation.identifier.iri | tojson }},
+                                "@id": {{ macros.nodeId(contributor.affiliation.identifier.iri) | tojson }},
                                 "ccmm:Agent.hasIdentifier": {{ macros.identifier(contributor.affiliation.identifier)| indent(32) }}
                                 {%- endif %}
                             }
@@ -459,7 +462,7 @@
                     {%- if qualifiedRelation.role -%}
                     ,
                     "ccmm:ResourceToAgentRelationship.hadRole": {
-                        "@id": {{ qualifiedRelation.role.iri | tojson }},
+                        "@id": {{ macros.nodeId(qualifiedRelation.role.iri) | tojson }},
                         "ccmm:ResourceAgentRoleType.label": {{ qualifiedRelation.role.label | tojson }},
                         "@type": [
                             "skos:Concept",
@@ -487,7 +490,7 @@
                         {%- endif -%}
                         {%- if contributor.identifier -%}
                         ,
-                        "@id": {{ contributor.identifier.iri | tojson }},
+                        "@id": {{ macros.nodeId(contributor.identifier.iri) | tojson }},
                         "ccmm:Agent.hasIdentifier": {{ macros.identifier(contributor.identifier)| indent(24) }}
                         {%- endif -%}
                         {%- if contributor.affiliation -%}
@@ -501,7 +504,7 @@
                             "ccmm:Agent.name": {{ contributor.affiliation.name | tojson }}
                             {%- if contributor.affiliation.identifier -%}
                             ,
-                            "@id": {{ contributor.affiliation.identifier.iri | tojson }},
+                            "@id": {{ macros.nodeId(contributor.affiliation.identifier.iri) | tojson }},
                             "ccmm:Agent.hasIdentifier": {{ macros.identifier(contributor.affiliation.identifier)| indent(32) }}
                             {%- endif %}
                         }
@@ -518,7 +521,7 @@
                             "prov:Organization"
                         ],
                         "ccmm:Organization.alternateName": {{ qualifiedRelation.organization.name | tojson }},
-                        "@id": {{ qualifiedRelation.organization.iri | tojson }}
+                        "@id": {{ macros.nodeId(qualifiedRelation.organization.iri) | tojson }}
                     }
                     {%- else -%}
                     ,
