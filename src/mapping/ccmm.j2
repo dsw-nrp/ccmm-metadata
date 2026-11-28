@@ -133,6 +133,8 @@
 
 {# Datasets #}
 {%- set datasets = [] -%}
+{#- kept beside the datasets, for identifiers that need a UUID -#}
+{%- set datasetUuids = [] -%}
 {%- if data.dmp.datasets -%}
   {%- for datasetItem in data.dmp.datasets -%}
     {%- set dataset = {
@@ -1038,6 +1040,7 @@
       {%- do dataset.update({"qualifiedRelations": qualifiedRelations|default("")}) -%}
     {%- endif -%}
     {%- do datasets.append(dataset) -%}
+    {%- do datasetUuids.append(datasetItem.uuid|default("")) -%}
   {%- endfor -%}
 {%- endif -%}
 
