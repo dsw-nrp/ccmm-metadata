@@ -1,15 +1,14 @@
 {
-    "templateId": "ccmm-metadata",
-    "organizationId": "dmp.eosc.cz",
-    "version": "1.0.2",
+    "id": "dmp.eosc.cz.ccmm-metadata",
+    "version": "2.0.0",
     "name": "Czech Core Metadata Model (CCMM)",
     "description": "Czech Core Metadata Model for Czech National Repository Platform",
     "license": "Apache-2.0",
-    "metamodelVersion": "18.0",
+    "language": "en",
+    "metamodelVersion": "19.0",
     "allowedPackages": [
         {
-            "orgId": "dmp.eosc.cz",
-            "kmId": "czech-nrp-km",
+            "id": "dmp.eosc.cz.czech-nrp-km",
             "minVersion": "1.0.1",
             "maxVersion": null
         }
