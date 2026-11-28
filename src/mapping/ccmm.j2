@@ -7,7 +7,7 @@
 {%- import "src/globals.j2" as globals with context -%}
 
 {#- CCMM variables -#}
-{%- set ccmmDescription = "This CCMM has been created using " ~ globals.fullName ~ " (" ~ globals.link ~ ") and is based on knowledge model " ~ dc.pkg.name ~ " (" ~ [dc.pkg.organizationId, dc.pkg.kmId, dc.pkg.version]|join(":") ~ "). The questionnaire used for this DMP is identified by UUID \"" ~ dc.project.uuid ~ "\" within " ~ ctx.config.clientUrl ~ " " ~ globals.name ~ " instance." -%}
+{%- set ccmmDescription = "This CCMM has been created using " ~ globals.fullName ~ " (" ~ globals.link ~ ") and is based on knowledge model " ~ dc.km_package.name ~ " (" ~ [dc.km_package.id, dc.km_package.version]|join(":") ~ "). The questionnaire used for this DMP is identified by UUID \"" ~ dc.project.uuid ~ "\" within " ~ ctx.config.clientUrl ~ " " ~ globals.name ~ " instance." -%}
 {%- set ccmmDmpId = {
   "identifier": ctx.config.clientUrl ~ "/projects/" ~ dc.project.uuid,
   "type": "url"
@@ -155,7 +155,7 @@
     {# Description #}
     {%- if datasetItem.description -%}
       {%- set description = {
-        "descriptionText": dc.project.replies.get(datasetItem.description._path).markdown_plain|default(""),
+        "descriptionText": dc.questionnaire.replies.get(datasetItem.description._path).markdown_plain|default(""),
         "descriptionType": {
           "iri": "https://vocabs.ccmm.cz/DescriptionType/en/page/Other",
           "label": "Other"
@@ -339,7 +339,7 @@
     {# Assure at least one time reference - created #}
     {%- if not ns.dateCreated -%}
       {%- do timeReference.time.update({
-        "timeInstant": dc.doc.created_at|datetime_format("%Y-%m-%d")|default(""),
+        "timeInstant": dc.document.created_at|datetime_format("%Y-%m-%d")|default(""),
       }) -%}
       {%- do timeReference.dateType.update({
         "iri": "https://vocabs.ccmm.cz/TimeReference/en/page/Created",
